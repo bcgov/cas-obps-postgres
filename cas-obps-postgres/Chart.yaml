@@ -29,5 +29,5 @@ dependencies:
     condition: terraform-bucket-provision.enabled
   - name: cas-logging-sidecar
     repository: https://bcgov.github.io/cas-pipeline/
-    version: 0.7.4
+    version: 0.7.5
     condition: cas-logging-sidecar.enabled

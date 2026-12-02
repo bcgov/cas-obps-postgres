@@ -1,0 +1,35 @@
+{{- if .Values.isStandby }}
+
+apiVersion: postgres-operator.crunchydata.com/v1beta1
+kind: PostgresCluster
+metadata:
+  name: {{ include "cas-obps-postgres.fullname" . }}
+spec:
+  postgresVersion: 16
+  instances:
+    - dataVolumeClaimSpec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: {{ .Values.storageSize }} } } }
+  backups:
+    pgbackrest:
+      repos:
+      - name: repo1
+        gcs:
+          bucket: {{ .Values.source.namespace }}-obps-backups   # primary cluster's bucket
+      configuration:
+      - configMap:
+          name: {{ template "cas-obps-postgres.fullname" . }}-pgbackrest
+      - secret:
+          name: gcp-{{ .Values.source.namespace }}-obps-backups-service-account-key
+          items:
+            - key: credentials.json
+              path: gcs-key.json
+  customTLSSecret:
+    name: cas-obps-postgres-cluster-cert
+  customReplicationTLSSecret:
+    name: cas-obps-postgres-replication-cert
+  standby:
+    enabled: true
+    host: {{ .Values.chart.name }}.{{ .Values.source.namespace }}.svc.cluster.local
+    port: 5432
+    repoName: repo1
+
+{{- end }}

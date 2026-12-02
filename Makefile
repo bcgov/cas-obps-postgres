@@ -28,6 +28,18 @@ check_environment:
 		exit 1; \
 	fi; \
 
+check_standby_environment: ## Making sure the standby environment is properly configured for helm
+check_standby_environment:
+	@set -euo pipefail; \
+	if [ -z '$(CIIP_NAMESPACE_PREFIX)' ]; then \
+		echo "CIIP_NAMESPACE_PREFIX is not set"; \
+		exit 1; \
+	fi; \
+	if [ -z '$(ENVIRONMENT)' ]; then \
+		echo "ENVIRONMENT is not set"; \
+		exit 1; \
+	fi; \
+
 
 .PHONY: install
 install: ## Installs the helm chart on the OpenShift cluster
@@ -35,20 +47,57 @@ install: check_environment
 install:
 install: GIT_SHA1=$(shell git rev-parse HEAD)
 install: IMAGE_TAG=$(GIT_SHA1)
-install: NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install: SOURCE_NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install: STANDBY_NAMESPACE=$(CIIP_NAMESPACE_PREFIX)-$(ENVIRONMENT)
 install: CHART_DIR=./cas-obps-postgres
 install: CHART_INSTANCE=cas-obps-postgres
-install: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(NAMESPACE) \
+install: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(SOURCE_NAMESPACE) \
 										--set defaultImageTag=$(IMAGE_TAG) \
 										--set metabase.prefix=$(GGIRCS_NAMESPACE_PREFIX) \
 										--set metabase.environment=$(ENVIRONMENT) \
 										--set terraform-bucket-provision.enabled=$(TERRAFORM_PROVISION) \
 										--set cas-logging-sidecar.enabled=$(VECTOR_LOGGING_SIDECAR) \
-										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml
+										--set source.namespace=$(SOURCE_NAMESPACE) \
+										--set standby.namespace=$(STANDBY_NAMESPACE) \
+										--set chart.name=$(CHART_INSTANCE) \
+										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml \
+
 install:
 	@set -euo pipefail; \
 	helm dep up $(CHART_DIR); \
 	if ! helm status --namespace $(NAMESPACE) $(CHART_INSTANCE); then \
+		echo 'Installing the application'; \
+		helm install $(HELM_OPTS) $(CHART_INSTANCE) $(CHART_DIR); \
+	else \
+		helm upgrade $(HELM_OPTS) $(CHART_INSTANCE) $(CHART_DIR); \
+	fi;
+
+.PHONY: install-standby
+install-standby: ## Installs the helm chart on the OpenShift cluster
+install-standby: check_standby_environment
+install-standby:
+install-standby: GIT_SHA1=$(shell git rev-parse HEAD)
+install-standby: IMAGE_TAG=$(GIT_SHA1)
+install-standby: SOURCE_NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install-standby: STANDBY_NAMESPACE=$(CIIP_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install-standby: CHART_DIR=./cas-obps-postgres
+install-standby: CHART_INSTANCE=cas-obps-postgres
+install-standby: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(STANDBY_NAMESPACE) \
+										--set defaultImageTag=$(IMAGE_TAG) \
+										--set metabase.prefix=$(GGIRCS_NAMESPACE_PREFIX) \
+										--set metabase.environment=$(ENVIRONMENT) \
+										--set environment=$(ENVIRONMENT) \
+										--set terraform-bucket-provision.enabled=$(TERRAFORM_PROVISION) \
+										--set source.namespace=$(SOURCE_NAMESPACE) \
+										--set standby.namespace=$(STANDBY_NAMESPACE) \
+										--set chart.name=$(CHART_INSTANCE) \
+										--set cas-logging-sidecar.enabled=$(VECTOR_LOGGING_SIDECAR) \
+										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml \
+
+install-standby:
+	@set -euo pipefail; \
+	helm dep up $(CHART_DIR); \
+	if ! helm status --namespace $(STANDBY_NAMESPACE) $(CHART_INSTANCE); then \
 		echo 'Installing the application'; \
 		helm install $(HELM_OPTS) $(CHART_INSTANCE) $(CHART_DIR); \
 	else \

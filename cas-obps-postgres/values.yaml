@@ -105,3 +105,5 @@ cas-logging-sidecar:
     gatewayServiceOverride: cas-bciers-vector-gateway
   gateway:
     deploy: false
+
+isStandby: true

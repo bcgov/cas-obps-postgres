@@ -107,3 +107,12 @@ cas-logging-sidecar:
     deploy: false
 
 isStandby: true
+
+source:
+  namespace: ""
+
+standby:
+  namespace: ""
+
+chart:
+  name: cas-obps-postgres

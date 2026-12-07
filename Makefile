@@ -31,8 +31,8 @@ check_environment:
 check_standby_environment: ## Making sure the standby environment is properly configured for helm
 check_standby_environment:
 	@set -euo pipefail; \
-	if [ -z '$(CIIP_NAMESPACE_PREFIX)' ]; then \
-		echo "CIIP_NAMESPACE_PREFIX is not set"; \
+	if [ -z '$(STANDBY_NAMESPACE_PREFIX)' ]; then \
+		echo "STANDBY_NAMESPACE_PREFIX is not set"; \
 		exit 1; \
 	fi; \
 	if [ -z '$(ENVIRONMENT)' ]; then \
@@ -48,7 +48,7 @@ install:
 install: GIT_SHA1=$(shell git rev-parse HEAD)
 install: IMAGE_TAG=$(GIT_SHA1)
 install: SOURCE_NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
-install: STANDBY_NAMESPACE=$(CIIP_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install: STANDBY_NAMESPACE=$(STANDBY_NAMESPACE_PREFIX)-$(ENVIRONMENT)
 install: CHART_DIR=./cas-obps-postgres
 install: CHART_INSTANCE=cas-obps-postgres
 install: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(SOURCE_NAMESPACE) \
@@ -79,7 +79,7 @@ install-standby:
 install-standby: GIT_SHA1=$(shell git rev-parse HEAD)
 install-standby: IMAGE_TAG=$(GIT_SHA1)
 install-standby: SOURCE_NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
-install-standby: STANDBY_NAMESPACE=$(CIIP_NAMESPACE_PREFIX)-$(ENVIRONMENT)
+install-standby: STANDBY_NAMESPACE=$(STANDBY_NAMESPACE_PREFIX)-$(ENVIRONMENT)
 install-standby: CHART_DIR=./cas-obps-postgres
 install-standby: CHART_INSTANCE=cas-obps-postgres
 install-standby: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(STANDBY_NAMESPACE) \

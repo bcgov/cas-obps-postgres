@@ -106,7 +106,7 @@ cas-logging-sidecar:
   gateway:
     deploy: false
 
-isStandby: true
+isStandby: false
 
 source:
   namespace: ""

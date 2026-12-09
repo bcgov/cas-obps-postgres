@@ -93,6 +93,7 @@ install-standby: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace 
 										--set chart.name=$(CHART_INSTANCE) \
 										--set cas-logging-sidecar.enabled=$(VECTOR_LOGGING_SIDECAR) \
 										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml \
+										--set isStandby=true \
 
 install-standby:
 	@set -euo pipefail; \

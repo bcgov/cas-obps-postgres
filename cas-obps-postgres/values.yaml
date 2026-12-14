@@ -112,7 +112,7 @@ standby:
   namespacePrefix: 09269b   # The prefix for the current standby namespace
 
 source:
-  namespace: ~
+  namespace: ""
 
 chart:
   name: cas-obps-postgres

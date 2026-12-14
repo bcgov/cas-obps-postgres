@@ -16,9 +16,11 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ .Values.source.namespace }}
+{{- if .Values.standby.deployed }}
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: {{ .Values.standby.namespace }}
+              kubernetes.io/metadata.name: {{ .Values.standby.namespacePrefix }}-{{ .Values.environment }}
+{{- end }}
       ports:
         - protocol: TCP
           port: 5432

@@ -48,7 +48,6 @@ install:
 install: GIT_SHA1=$(shell git rev-parse HEAD)
 install: IMAGE_TAG=$(GIT_SHA1)
 install: SOURCE_NAMESPACE=$(OBPS_NAMESPACE_PREFIX)-$(ENVIRONMENT)
-install: STANDBY_NAMESPACE=$(STANDBY_NAMESPACE_PREFIX)-$(ENVIRONMENT)
 install: CHART_DIR=./cas-obps-postgres
 install: CHART_INSTANCE=cas-obps-postgres
 install: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(SOURCE_NAMESPACE) \
@@ -58,14 +57,14 @@ install: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace $(SOURCE
 										--set terraform-bucket-provision.enabled=$(TERRAFORM_PROVISION) \
 										--set cas-logging-sidecar.enabled=$(VECTOR_LOGGING_SIDECAR) \
 										--set source.namespace=$(SOURCE_NAMESPACE) \
-										--set standby.namespace=$(STANDBY_NAMESPACE) \
 										--set chart.name=$(CHART_INSTANCE) \
 										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml \
+# 										--dry-run=server \
 
 install:
 	@set -euo pipefail; \
 	helm dep up $(CHART_DIR); \
-	if ! helm status --namespace $(NAMESPACE) $(CHART_INSTANCE); then \
+	if ! helm status --namespace $(SOURCE_NAMESPACE) $(CHART_INSTANCE); then \
 		echo 'Installing the application'; \
 		helm install $(HELM_OPTS) $(CHART_INSTANCE) $(CHART_DIR); \
 	else \
@@ -89,11 +88,12 @@ install-standby: HELM_OPTS=--atomic --wait-for-jobs --timeout 2400s --namespace 
 										--set environment=$(ENVIRONMENT) \
 										--set terraform-bucket-provision.enabled=$(TERRAFORM_PROVISION) \
 										--set source.namespace=$(SOURCE_NAMESPACE) \
-										--set standby.namespace=$(STANDBY_NAMESPACE) \
 										--set chart.name=$(CHART_INSTANCE) \
 										--set cas-logging-sidecar.enabled=$(VECTOR_LOGGING_SIDECAR) \
 										--values $(CHART_DIR)/values-$(ENVIRONMENT).yaml \
-										--set isStandby=true \
+										--set standby.isStandby=true \
+										--set standby.namespacePrefix=$(STANDBY_NAMESPACE_PREFIX) \
+# 										--dry-run=server \
 
 install-standby:
 	@set -euo pipefail; \

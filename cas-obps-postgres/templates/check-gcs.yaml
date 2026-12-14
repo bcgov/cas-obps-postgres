@@ -1,4 +1,4 @@
-{{- if not .Values.isStandby }}
+{{- if not .Values.standby.isStandby }}
 
 apiVersion: batch/v1
 kind: Job

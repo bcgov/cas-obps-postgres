@@ -106,13 +106,13 @@ cas-logging-sidecar:
   gateway:
     deploy: false
 
-isStandby: false
+standby:
+  deployed: false    # Whether or not standby is deployed
+  isStandby: true    # Whether or not we are currently making the standby cluster
+  namespacePrefix: 09269b   # The prefix for the current standby namespace
 
 source:
-  namespace: ""
-
-standby:
-  namespace: ""
+  namespace: ~
 
 chart:
   name: cas-obps-postgres

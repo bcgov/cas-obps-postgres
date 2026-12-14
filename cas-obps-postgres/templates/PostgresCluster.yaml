@@ -1,4 +1,4 @@
-{{- if not .Values.isStandby }}
+{{- if not .Values.standby.isStandby }}
 
 apiVersion: postgres-operator.crunchydata.com/v1beta1
 kind: PostgresCluster

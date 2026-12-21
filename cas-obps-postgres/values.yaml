@@ -105,3 +105,14 @@ cas-logging-sidecar:
     gatewayServiceOverride: cas-bciers-vector-gateway
   gateway:
     deploy: false
+
+standby:
+  deployed: false    # Whether or not standby is deployed
+  isStandby: false    # Whether or not we are currently making the standby cluster
+  namespacePrefix: 09269b   # The prefix for the current standby namespace
+
+source:
+  namespace: ""
+
+chart:
+  name: cas-obps-postgres

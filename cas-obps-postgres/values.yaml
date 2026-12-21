@@ -108,7 +108,7 @@ cas-logging-sidecar:
 
 standby:
   deployed: false    # Whether or not standby is deployed
-  isStandby: true    # Whether or not we are currently making the standby cluster
+  isStandby: false    # Whether or not we are currently making the standby cluster
   namespacePrefix: 09269b   # The prefix for the current standby namespace
 
 source:
